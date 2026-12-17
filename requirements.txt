@@ -1,4 +1,2 @@
-cat << 'EOF' > /home/Korkut/Masaüstü/MemoryBot-main/requirements.txt
 streamlit
 openai
-EOF
