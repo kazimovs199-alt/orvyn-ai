@@ -179,11 +179,39 @@ st.markdown(
             color: #ffffff;
         }
 
+        div[data-testid="stBottom"],
+        div[data-testid="stBottom"] > div,
+        div[data-testid="stChatInput"],
+        div[data-testid="stChatInput"] > div > div {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        div[data-testid="stChatInput"] > div {
+            background: linear-gradient(135deg, rgba(23, 28, 54, 0.95) 0%, rgba(11, 14, 26, 0.95) 55%, rgba(7, 9, 17, 0.95) 100%) !important;
+            border: 1px solid rgba(139, 92, 246, 0.42) !important;
+            border-radius: 14px !important;
+            box-shadow: 0 0 18px rgba(124, 58, 237, 0.16) !important;
+            overflow: hidden !important;
+        }
+
         div[data-testid="stChatInput"] textarea {
-            background: rgba(17, 22, 41, 0.9) !important;
+            background: transparent !important;
+            background-color: transparent !important;
             color: #f8fafc !important;
-            border: 1px solid rgba(139, 92, 246, 0.35) !important;
-            border-radius: 12px !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        div[data-testid="stChatInput"] textarea::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        div[data-testid="stChatInput"] button {
+            background: transparent !important;
+            border: none !important;
+            color: #a78bfa !important;
         }
     </style>
     """,
