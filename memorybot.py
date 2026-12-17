@@ -34,7 +34,7 @@ system_prompt = st.text_area(
         "AI Xarakteri (System Prompt)",
         value="Sən faydalı, səmimi və aydın cavablar verən AI köməkçisisən.",
     )
-    if st.button("Yeni Söhbət", type="primary"):
+if st.button("Yeni Söhbət", type="primary"):
         st.session_state.messages = []
         st.rerun()
 
