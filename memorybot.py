@@ -131,6 +131,19 @@ def get_avatar(role):
     return BOT_AVATAR if role == "assistant" else USER_AVATAR
 
 
+def typing_indicator_html():
+    return """
+    <div class="wa-typing-wrap">
+        <span class="wa-typing-label">ORVYN AI yazır</span>
+        <span class="wa-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </span>
+    </div>
+    """
+
+
 st.set_page_config(
     page_title="ORVYN AI",
     page_icon="🔮",
@@ -222,6 +235,54 @@ st.markdown(
             overflow-x: auto;
         }
 
+        /* WhatsApp tipli 3 nöqtə yazma animasiyası */
+        .wa-typing-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 2px 4px;
+        }
+
+        .wa-typing-label {
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            letter-spacing: 0.02em;
+        }
+
+        .wa-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .wa-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #c4b5fd;
+            display: inline-block;
+            animation: waBounce 1.35s infinite ease-in-out;
+        }
+
+        .wa-dots span:nth-child(2) {
+            animation-delay: 0.18s;
+        }
+
+        .wa-dots span:nth-child(3) {
+            animation-delay: 0.36s;
+        }
+
+        @keyframes waBounce {
+            0%, 60%, 100% {
+                transform: translateY(0px);
+                opacity: 0.4;
+            }
+            30% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+
         div.stButton {
             margin-bottom: 6px;
         }
@@ -277,7 +338,6 @@ st.markdown(
             color: #a78bfa;
         }
 
-        /* Yalnız telefon ekranları üçün yumşaq tənzimləmə */
         @media (max-width: 768px) {
             .block-container {
                 padding-top: 3rem;
@@ -406,17 +466,21 @@ if user_input:
     history = get_messages(active_id)
     api_messages = [{"role": "system", "content": system_prompt}] + history
 
-    try:
-        client = OpenAI(api_key=api_key, base_url=base_url)
-        response = client.chat.completions.create(
-            model=model_name,
-            messages=api_messages,
-        )
-        reply = response.choices[0].message.content
-    except Exception as e:
-        reply = f"Xəta baş verdi: {e}"
+    with st.chat_message("assistant", avatar=get_avatar("assistant")):
+        typing_placeholder = st.empty()
+        typing_placeholder.markdown(typing_indicator_html(), unsafe_allow_html=True)
+
+        try:
+            client = OpenAI(api_key=api_key, base_url=base_url)
+            response = client.chat.completions.create(
+                model=model_name,
+                messages=api_messages,
+            )
+            reply = response.choices[0].message.content
+        except Exception as e:
+            reply = f"Xəta baş verdi: {e}"
+
+        typing_placeholder.markdown(reply)
 
     add_message(active_id, "assistant", reply)
-    with st.chat_message("assistant", avatar=get_avatar("assistant")):
-        st.markdown(reply)
     st.rerun()
