@@ -23,7 +23,7 @@ api_key = st.text_input(
     "API Açarı",
     type="password",
     value=st.secrets.get("GROQ_API_KEY", ""),
-
+)
     base_url = st.text_input(
         "Base URL (İstəyə bağlı)",
         value="https://api.groq.com/openai/v1",
