@@ -29,7 +29,7 @@ base_url = st.text_input(
         value="https://api.groq.com/openai/v1",
         placeholder="Boş buraxsan OpenAI işləyər",
     )
-    model_name = st.text_input("Model adı", value="openai/gpt-oss-20b")
+model_name = st.text_input("Model adı", value="openai/gpt-oss-20b")
     system_prompt = st.text_area(
         "AI Xarakteri (System Prompt)",
         value="Sən faydalı, səmimi və aydın cavablar verən AI köməkçisisən.",
