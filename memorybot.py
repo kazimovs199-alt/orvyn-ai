@@ -1,4 +1,3 @@
-import base64
 import sqlite3
 import uuid
 from datetime import datetime
@@ -7,21 +6,8 @@ import streamlit as st
 
 DB_PATH = "orvyn_chats.db"
 
-USER_AVATAR = "◈"
-BOT_SVG = """
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <defs>
-    <linearGradient id="orvynGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#a78bfa"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="10" fill="#141933" stroke="#8b5cf6" stroke-width="1.5"/>
-  <path d="M16 6 L19 13 L26 16 L19 19 L16 26 L13 19 L6 16 L13 13 Z" fill="url(#orvynGrad)"/>
-  <circle cx="16" cy="16" r="2.2" fill="#0b0e1a"/>
-</svg>
-""".strip()
-BOT_AVATAR = f"data:image/svg+xml;base64,{base64.b64encode(BOT_SVG.encode('utf-8')).decode('utf-8')}"
+USER_AVATAR = "🧿"
+BOT_AVATAR = "🔮"
 
 
 def init_db():
@@ -125,7 +111,7 @@ def get_avatar(role):
 
 st.set_page_config(
     page_title="ORVYN AI",
-    page_icon="✦",
+    page_icon="🔮",
     layout="wide",
     initial_sidebar_state="expanded",
 )
