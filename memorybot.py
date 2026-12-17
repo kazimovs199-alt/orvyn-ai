@@ -54,7 +54,7 @@ def rename_conversation(conv_id, title):
     cur = conn.cursor()
     cur.execute(
         "UPDATE conversations SET title = ? WHERE id = ?",
-        (title[:50], conv_id),
+        (title[:45], conv_id),
     )
     conn.commit()
     conn.close()
@@ -102,7 +102,94 @@ def add_message(conv_id, role, content):
     conn.close()
 
 
-st.set_page_config(page_title="ORVYN AI", layout="wide")
+st.set_page_config(
+    page_title="ORVYN AI",
+    page_icon="✦",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+st.markdown(
+    """
+    <style>
+        .stApp {
+            background: radial-gradient(circle at top left, #171c36 0%, #0b0e1a 48%, #070911 100%);
+            color: #eef2ff;
+        }
+
+        section[data-testid="stSidebar"] {
+            background: rgba(15, 19, 36, 0.85);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(139, 92, 246, 0.22);
+        }
+
+        .orvyn-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(139, 92, 246, 0.14);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            box-shadow: 0 0 18px rgba(124, 58, 237, 0.18);
+            margin-bottom: 10px;
+        }
+
+        .orvyn-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a78bfa;
+            box-shadow: 0 0 10px #a78bfa;
+        }
+
+        .orvyn-title-text {
+            font-size: 0.98rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: #f5f3ff;
+        }
+
+        .orvyn-sub-text {
+            font-size: 0.72rem;
+            color: #a5b4fc;
+            letter-spacing: 0.04em;
+        }
+
+        div[data-testid="stChatMessage"] {
+            background: rgba(20, 26, 48, 0.68);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            backdrop-filter: blur(8px);
+        }
+
+        div.stButton > button {
+            border-radius: 10px;
+            border: 1px solid rgba(139, 92, 246, 0.28);
+            background: rgba(25, 32, 58, 0.75);
+            color: #e2e8f0;
+            transition: all 0.18s ease;
+        }
+
+        div.stButton > button:hover {
+            border-color: #a78bfa;
+            background: rgba(109, 40, 217, 0.28);
+            color: #ffffff;
+        }
+
+        div[data-testid="stChatInput"] textarea {
+            background: rgba(17, 22, 41, 0.9) !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(139, 92, 246, 0.35) !important;
+            border-radius: 12px !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 init_db()
 
 if "active_conv_id" not in st.session_state:
@@ -110,23 +197,33 @@ if "active_conv_id" not in st.session_state:
     st.session_state.active_conv_id = convs[0][0] if convs else create_conversation()
 
 with st.sidebar:
-    st.title("ORVYN AI")
+    st.markdown(
+        """
+        <div class="orvyn-brand">
+            <span class="orvyn-dot"></span>
+            <span class="orvyn-title-text">ORVYN AI</span>
+        </div>
+        <div class="orvyn-sub-text">Söhbət arxivi və tənzimləmələr</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     if st.button("+ Yeni söhbət", use_container_width=True):
         st.session_state.active_conv_id = create_conversation()
         st.rerun()
 
     st.divider()
-    st.subheader("Köhnə söhbətlər")
+    st.caption("KÖHNƏ SÖHBƏTLƏR")
 
     conversations = get_conversations()
     for conv_id, title in conversations:
         col1, col2 = st.columns([5, 1])
         is_current = conv_id == st.session_state.active_conv_id
-        label = f"▶ {title}" if is_current else title
+        label = f"✦ {title}" if is_current else title
         if col1.button(label, key=f"open_{conv_id}", use_container_width=True):
             st.session_state.active_conv_id = conv_id
             st.rerun()
-        if col2.button("🗑", key=f"del_{conv_id}"):
+        if col2.button("×", key=f"del_{conv_id}"):
             delete_conversation(conv_id)
             remaining = get_conversations()
             st.session_state.active_conv_id = (
@@ -154,7 +251,16 @@ with st.sidebar:
             value="Sən faydalı, səmimi və aydın cavablar verən AI köməkçisisən.",
         )
 
-st.title("ORVYN AI")
+st.markdown(
+    """
+    <div class="orvyn-brand">
+        <span class="orvyn-dot"></span>
+        <span class="orvyn-title-text">ORVYN AI</span>
+        <span class="orvyn-sub-text">• Workspace</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 active_id = st.session_state.active_conv_id
 messages = get_messages(active_id)
