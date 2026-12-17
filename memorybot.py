@@ -141,41 +141,42 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        html, body, .stApp {
-            max-width: 100vw !important;
-            overflow-x: hidden !important;
-        }
-
         .stApp {
             background: radial-gradient(circle at top left, #171c36 0%, #0b0e1a 48%, #070911 100%);
             color: #eef2ff;
+            overflow-x: hidden;
         }
 
         .block-container {
-            max-width: 1050px !important;
-            padding-top: 1.5rem !important;
-            padding-bottom: 6rem !important;
-            padding-left: 1.5rem !important;
-            padding-right: 1.5rem !important;
+            max-width: 1000px;
+            padding-top: 2.5rem;
+            padding-bottom: 6.5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
         }
 
         section[data-testid="stSidebar"] {
-            background: rgba(15, 19, 36, 0.92);
+            background: rgba(15, 19, 36, 0.94);
             backdrop-filter: blur(12px);
             border-right: 1px solid rgba(139, 92, 246, 0.22);
+        }
+
+        section[data-testid="stSidebar"] .block-container {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
         }
 
         .orvyn-brand {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 12px;
+            padding: 7px 14px;
             border-radius: 999px;
-            background: rgba(139, 92, 246, 0.14);
-            border: 1px solid rgba(167, 139, 250, 0.35);
+            background: rgba(139, 92, 246, 0.16);
+            border: 1px solid rgba(167, 139, 250, 0.38);
             box-shadow: 0 0 18px rgba(124, 58, 237, 0.18);
-            margin-bottom: 10px;
-            max-width: 100%;
+            margin-top: 6px;
+            margin-bottom: 14px;
         }
 
         .orvyn-dot {
@@ -192,46 +193,46 @@ st.markdown(
             font-weight: 700;
             letter-spacing: 0.1em;
             color: #f5f3ff;
-            white-space: nowrap;
         }
 
         .orvyn-sub-text {
-            font-size: 0.72rem;
+            font-size: 0.74rem;
             color: #a5b4fc;
-            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+            display: block;
         }
 
         div[data-testid="stChatMessage"] {
-            background: rgba(20, 26, 48, 0.68);
-            border: 1px solid rgba(148, 163, 184, 0.14);
+            background: rgba(20, 26, 48, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.15);
             border-radius: 14px;
-            padding: 10px 14px;
-            margin-bottom: 8px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
             backdrop-filter: blur(8px);
-            max-width: 100% !important;
         }
 
         div[data-testid="stChatMessage"] p,
         div[data-testid="stChatMessage"] li,
         div[data-testid="stChatMessage"] code {
-            overflow-wrap: anywhere !important;
-            word-break: break-word !important;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         div[data-testid="stChatMessage"] pre {
-            max-width: 100% !important;
-            overflow-x: auto !important;
+            overflow-x: auto;
+        }
+
+        div.stButton {
+            margin-bottom: 6px;
         }
 
         div.stButton > button {
             border-radius: 10px;
             border: 1px solid rgba(139, 92, 246, 0.28);
-            background: rgba(25, 32, 58, 0.75);
+            background: rgba(25, 32, 58, 0.78);
             color: #e2e8f0;
             transition: all 0.18s ease;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            min-height: 2.4rem;
         }
 
         div.stButton > button:hover {
@@ -244,80 +245,61 @@ st.markdown(
         div[data-testid="stBottom"] > div,
         div[data-testid="stChatInput"],
         div[data-testid="stChatInput"] > div > div {
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-            max-width: 100% !important;
+            background: transparent;
+            border: none;
+            box-shadow: none;
         }
 
         div[data-testid="stChatInput"] > div {
-            background: linear-gradient(135deg, rgba(23, 28, 54, 0.96) 0%, rgba(11, 14, 26, 0.96) 55%, rgba(7, 9, 17, 0.96) 100%) !important;
-            border: 1px solid rgba(139, 92, 246, 0.42) !important;
-            border-radius: 14px !important;
-            box-shadow: 0 0 18px rgba(124, 58, 237, 0.16) !important;
-            overflow: hidden !important;
+            background: linear-gradient(135deg, rgba(23, 28, 54, 0.96) 0%, rgba(11, 14, 26, 0.96) 55%, rgba(7, 9, 17, 0.96) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.42);
+            border-radius: 14px;
+            box-shadow: 0 0 18px rgba(124, 58, 237, 0.16);
+            overflow: hidden;
         }
 
         div[data-testid="stChatInput"] textarea {
-            background: transparent !important;
-            background-color: transparent !important;
-            color: #f8fafc !important;
-            border: none !important;
-            box-shadow: none !important;
-            font-size: 0.95rem !important;
+            background: transparent;
+            background-color: transparent;
+            color: #f8fafc;
+            border: none;
+            box-shadow: none;
+            font-size: 0.95rem;
         }
 
         div[data-testid="stChatInput"] textarea::placeholder {
-            color: #94a3b8 !important;
+            color: #94a3b8;
         }
 
         div[data-testid="stChatInput"] button {
-            background: transparent !important;
-            border: none !important;
-            color: #a78bfa !important;
+            background: transparent;
+            border: none;
+            color: #a78bfa;
         }
 
-        /* Telefon və kiçik ekranlar üçün uyğunlaşdırma */
+        /* Yalnız telefon ekranları üçün yumşaq tənzimləmə */
         @media (max-width: 768px) {
             .block-container {
-                padding-top: 1rem !important;
-                padding-bottom: 5.5rem !important;
-                padding-left: 0.7rem !important;
-                padding-right: 0.7rem !important;
+                padding-top: 3rem;
+                padding-bottom: 6rem;
+                padding-left: 0.9rem;
+                padding-right: 0.9rem;
             }
 
             .orvyn-brand {
-                padding: 5px 10px;
-                gap: 6px;
-                margin-bottom: 8px;
+                padding: 6px 12px;
+                margin-top: 8px;
+                margin-bottom: 12px;
             }
 
             .orvyn-title-text {
-                font-size: 0.84rem;
-                letter-spacing: 0.08em;
-            }
-
-            .orvyn-sub-text {
-                font-size: 0.66rem;
+                font-size: 0.88rem;
             }
 
             div[data-testid="stChatMessage"] {
-                padding: 8px 10px;
-                border-radius: 12px;
-                font-size: 0.9rem;
-            }
-
-            div.stButton > button {
-                padding: 0.35rem 0.55rem !important;
-                font-size: 0.82rem !important;
-            }
-
-            div[data-testid="stChatInput"] > div {
-                border-radius: 12px !important;
-            }
-
-            div[data-testid="stChatInput"] textarea {
-                font-size: 0.9rem !important;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+                font-size: 0.92rem;
             }
         }
     </style>
@@ -340,7 +322,7 @@ with st.sidebar:
             <span class="orvyn-dot"></span>
             <span class="orvyn-title-text">ORVYN AI</span>
         </div>
-        <div class="orvyn-sub-text">Söhbət arxivi və tənzimləmələr</div>
+        <span class="orvyn-sub-text">Söhbət arxivi və tənzimləmələr</span>
         """,
         unsafe_allow_html=True,
     )
@@ -355,7 +337,7 @@ with st.sidebar:
 
     conversations = get_conversations(device_id)
     for conv_id, title in conversations:
-        col1, col2 = st.columns([6, 1.3])
+        col1, col2 = st.columns([5, 1.2])
         is_current = conv_id == st.session_state.active_conv_id
         label = f"✦ {title}" if is_current else title
         if col1.button(label, key=f"open_{conv_id}", use_container_width=True):
@@ -394,7 +376,7 @@ st.markdown(
     <div class="orvyn-brand">
         <span class="orvyn-dot"></span>
         <span class="orvyn-title-text">ORVYN AI</span>
-        <span class="orvyn-sub-text">• Workspace</span>
+        <span class="orvyn-sub-text" style="display:inline; margin:0;">• Workspace</span>
     </div>
     """,
     unsafe_allow_html=True,
