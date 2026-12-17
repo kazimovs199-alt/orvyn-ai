@@ -1,3 +1,4 @@
+import re
 import sqlite3
 import uuid
 from datetime import datetime
@@ -8,6 +9,12 @@ DB_PATH = "orvyn_chats.db"
 
 USER_AVATAR = "🧿"
 BOT_AVATAR = "🔮"
+
+DEFAULT_SYSTEM_PROMPT = (
+    "Sən faydalı, səmimi və aydın cavablar verən AI köməkçisisən. "
+    "Riyazi və fiziki düsturları heç vaxt [ ... ] və ya ( ... ) kvadrat/dairəvi mötərizədə xam şəkildə yazma; "
+    "blok düsturları həmişə $$ ... $$, sətiriçi düsturları isə $ ... $ daxilində yaz."
+)
 
 
 def init_db():
@@ -129,6 +136,44 @@ def add_message(conv_id, role, content):
 
 def get_avatar(role):
     return BOT_AVATAR if role == "assistant" else USER_AVATAR
+
+
+def format_math_text(text: str) -> str:
+    if not text:
+        return text
+
+    # Control simvolları kimi oxunmuş \f və \t ardıcıllıqlarını bərpa et
+    text = text.replace("\x0c", "\\f").replace("\x09", "\\t")
+
+    math_tokens = (
+        "\\frac",
+        "\\text",
+        "\\sqrt",
+        "\\sum",
+        "\\int",
+        "\\prod",
+        "\\lim",
+        "\\cdot",
+        "\\times",
+        "\\div",
+        "\\pm",
+        "\\approx",
+        "\\neq",
+        "\\leq",
+        "\\geq",
+        "_",
+        "^",
+        "=",
+    )
+
+    def replace_bracket_math(match):
+        expr = match.group(1).strip()
+        if any(token in expr for token in math_tokens):
+            return f"\n$$\n{expr}\n$$\n"
+        return match.group(0)
+
+    text = re.sub(r"\[\s*(.+?)\s*\]", replace_bracket_math, text, flags=re.DOTALL)
+    return text
 
 
 def typing_indicator_html():
@@ -428,7 +473,7 @@ with st.sidebar:
         )
         system_prompt = st.text_area(
             "Sistem təlimatı",
-            value="Sən faydalı, səmimi və aydın cavablar verən AI köməkçisisən.",
+            value=DEFAULT_SYSTEM_PROMPT,
         )
 
 st.markdown(
@@ -447,7 +492,7 @@ messages = get_messages(active_id)
 
 for msg in messages:
     with st.chat_message(msg["role"], avatar=get_avatar(msg["role"])):
-        st.markdown(msg["content"])
+        st.markdown(format_math_text(msg["content"]))
 
 user_input = st.chat_input("Mesajını yaz...")
 
@@ -461,7 +506,7 @@ if user_input:
 
     add_message(active_id, "user", user_input)
     with st.chat_message("user", avatar=get_avatar("user")):
-        st.markdown(user_input)
+        st.markdown(format_math_text(user_input))
 
     history = get_messages(active_id)
     api_messages = [{"role": "system", "content": system_prompt}] + history
@@ -480,7 +525,8 @@ if user_input:
         except Exception as e:
             reply = f"Xəta baş verdi: {e}"
 
-        typing_placeholder.markdown(reply)
+        formatted_reply = format_math_text(reply)
+        typing_placeholder.markdown(formatted_reply)
 
     add_message(active_id, "assistant", reply)
     st.rerun()
