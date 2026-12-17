@@ -17,11 +17,20 @@ def init_db():
         """
         CREATE TABLE IF NOT EXISTS conversations (
             id TEXT PRIMARY KEY,
+            device_id TEXT NOT NULL,
             title TEXT NOT NULL,
             created_at TEXT NOT NULL
         )
         """
     )
+    # Köhnə baza varsa device_id sütununu avtomatik əlavə et
+    cur.execute("PRAGMA table_info(conversations)")
+    columns = [row[1] for row in cur.fetchall()]
+    if "device_id" not in columns:
+        cur.execute(
+            "ALTER TABLE conversations ADD COLUMN device_id TEXT NOT NULL DEFAULT 'default'"
+        )
+
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS messages (
@@ -38,14 +47,22 @@ def init_db():
     conn.close()
 
 
-def create_conversation(title="Yeni söhbət"):
+def get_device_id():
+    if "device" in st.query_params and st.query_params["device"]:
+        return st.query_params["device"]
+    new_device_id = str(uuid.uuid4())[:8]
+    st.query_params["device"] = new_device_id
+    return new_device_id
+
+
+def create_conversation(device_id, title="Yeni söhbət"):
     conv_id = str(uuid.uuid4())
     now = datetime.utcnow().isoformat()
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute(
-        "INSERT INTO conversations (id, title, created_at) VALUES (?, ?, ?)",
-        (conv_id, title, now),
+        "INSERT INTO conversations (id, device_id, title, created_at) VALUES (?, ?, ?, ?)",
+        (conv_id, device_id, title, now),
     )
     conn.commit()
     conn.close()
@@ -63,19 +80,25 @@ def rename_conversation(conv_id, title):
     conn.close()
 
 
-def delete_conversation(conv_id):
+def delete_conversation(conv_id, device_id):
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute("DELETE FROM messages WHERE conversation_id = ?", (conv_id,))
-    cur.execute("DELETE FROM conversations WHERE id = ?", (conv_id,))
+    cur.execute(
+        "DELETE FROM conversations WHERE id = ? AND device_id = ?",
+        (conv_id, device_id),
+    )
     conn.commit()
     conn.close()
 
 
-def get_conversations():
+def get_conversations(device_id):
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
-    cur.execute("SELECT id, title FROM conversations ORDER BY rowid DESC")
+    cur.execute(
+        "SELECT id, title FROM conversations WHERE device_id = ? ORDER BY rowid DESC",
+        (device_id,),
+    )
     rows = cur.fetchall()
     conn.close()
     return rows
@@ -226,10 +249,12 @@ st.markdown(
 )
 
 init_db()
+device_id = get_device_id()
 
-if "active_conv_id" not in st.session_state:
-    convs = get_conversations()
-    st.session_state.active_conv_id = convs[0][0] if convs else create_conversation()
+if "active_conv_id" not in st.session_state or st.session_state.get("device_id") != device_id:
+    st.session_state.device_id = device_id
+    convs = get_conversations(device_id)
+    st.session_state.active_conv_id = convs[0][0] if convs else create_conversation(device_id)
 
 with st.sidebar:
     st.markdown(
@@ -244,13 +269,14 @@ with st.sidebar:
     )
 
     if st.button("+ Yeni söhbət", use_container_width=True):
-        st.session_state.active_conv_id = create_conversation()
+        st.session_state.active_conv_id = create_conversation(device_id)
         st.rerun()
 
     st.divider()
+    st.caption(f"CİHAZ ID: {device_id}")
     st.caption("KÖHNƏ SÖHBƏTLƏR")
 
-    conversations = get_conversations()
+    conversations = get_conversations(device_id)
     for conv_id, title in conversations:
         col1, col2 = st.columns([5, 1])
         is_current = conv_id == st.session_state.active_conv_id
@@ -259,10 +285,10 @@ with st.sidebar:
             st.session_state.active_conv_id = conv_id
             st.rerun()
         if col2.button("×", key=f"del_{conv_id}"):
-            delete_conversation(conv_id)
-            remaining = get_conversations()
+            delete_conversation(conv_id, device_id)
+            remaining = get_conversations(device_id)
             st.session_state.active_conv_id = (
-                remaining[0][0] if remaining else create_conversation()
+                remaining[0][0] if remaining else create_conversation(device_id)
             )
             st.rerun()
 
