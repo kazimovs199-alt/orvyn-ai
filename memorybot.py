@@ -1,3 +1,4 @@
+import base64
 import sqlite3
 import uuid
 from datetime import datetime
@@ -5,6 +6,22 @@ from openai import OpenAI
 import streamlit as st
 
 DB_PATH = "orvyn_chats.db"
+
+USER_AVATAR = "◈"
+BOT_SVG = """
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="orvynGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="10" fill="#141933" stroke="#8b5cf6" stroke-width="1.5"/>
+  <path d="M16 6 L19 13 L26 16 L19 19 L16 26 L13 19 L6 16 L13 13 Z" fill="url(#orvynGrad)"/>
+  <circle cx="16" cy="16" r="2.2" fill="#0b0e1a"/>
+</svg>
+""".strip()
+BOT_AVATAR = f"data:image/svg+xml;base64,{base64.b64encode(BOT_SVG.encode('utf-8')).decode('utf-8')}"
 
 
 def init_db():
@@ -100,6 +117,10 @@ def add_message(conv_id, role, content):
     )
     conn.commit()
     conn.close()
+
+
+def get_avatar(role):
+    return BOT_AVATAR if role == "assistant" else USER_AVATAR
 
 
 st.set_page_config(
@@ -294,7 +315,7 @@ active_id = st.session_state.active_conv_id
 messages = get_messages(active_id)
 
 for msg in messages:
-    with st.chat_message(msg["role"]):
+    with st.chat_message(msg["role"], avatar=get_avatar(msg["role"])):
         st.markdown(msg["content"])
 
 user_input = st.chat_input("Mesajını yaz...")
@@ -308,7 +329,7 @@ if user_input:
         rename_conversation(active_id, user_input.strip())
 
     add_message(active_id, "user", user_input)
-    with st.chat_message("user"):
+    with st.chat_message("user", avatar=get_avatar("user")):
         st.markdown(user_input)
 
     history = get_messages(active_id)
@@ -325,6 +346,6 @@ if user_input:
         reply = f"Xəta baş verdi: {e}"
 
     add_message(active_id, "assistant", reply)
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar=get_avatar("assistant")):
         st.markdown(reply)
     st.rerun()
